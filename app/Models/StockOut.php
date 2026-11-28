@@ -54,22 +54,31 @@ class StockOut extends Model
             'total_boxes'          => 'integer',
             'transaction_type_out' => TransactionTypeOut::class,
             'status'               => StockOutStatus::class,
+            'date_released'        => 'date',
         ];
     }
 
     /**
-    * @return BelongsTo<BranchLocation, $this>
-    */
+     * @return BelongsTo<BranchLocation, $this>
+     */
     public function branchLocation(): BelongsTo
     {
         return $this->belongsTo(BranchLocation::class);
     }
 
     /**
-    * @return HasMany<StockOutItem, $this>
-    */
+     * @return HasMany<StockOutItem, $this>
+     */
     public function stockOutItems(): HasMany
     {
         return $this->hasMany(StockOutItem::class);
+    }
+
+    /**
+     * @return HasMany<StockOutHistory, $this>
+     */
+    public function stockOutHistories(): HasMany
+    {
+        return $this->hasMany(StockOutHistory::class);
     }
 }

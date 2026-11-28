@@ -12,6 +12,10 @@ const statusVariants = {
     MAINTENANCE  : "warning",
     READ_ONLY    : "info",
     INACTIVE     : "secondary",
+    INCOMPLETE   : "warning",
+    COMPLETED    : "success",
+    APPROVED     : "success",
+    REJECTED     : "destructive",
 } as const;
 
 export function StatusBadge({ status }: { status: string }) {

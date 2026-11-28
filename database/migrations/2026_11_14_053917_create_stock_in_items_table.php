@@ -25,7 +25,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
             
             $table->string('unit_of_measure');
-            $table->string('tagging');
+            $table->string('tagging')->nullable();
             $table->string('total_boxes');
             $table->json('total_box_distributes')->nullable();
             $table->date('manufactured');

@@ -32,9 +32,10 @@ type columnProps = {
   onDelete: (stockIn: StockIn) => void;
   onPost: (stockIn: StockIn) => void;
   onUnpost: (stockIn: StockIn) => void;
+  canAdmin: boolean;
 }
 
-export const columns = ({ onEdit, onView, onDelete, onPost, onUnpost }: columnProps) =>
+export const columns = ({ onEdit, onView, onDelete, onPost, onUnpost, canAdmin }: columnProps) =>
   columnHelper.columns([
     columnHelper.display({
       id: "select",
@@ -120,93 +121,95 @@ export const columns = ({ onEdit, onView, onDelete, onPost, onUnpost }: columnPr
       /** exact match instead of the default "includesString" */
       filterFn: (row, columnId, filterValue) => !filterValue || row.getValue(columnId) === filterValue,
     }),
-    columnHelper.accessor("commit", {
-      id: "commit",
-      header: "Commit",
-      cell: ({ row }) => {
-        const stockIn     = row.original;
-        const isPosted    = stockIn.commit  === "Posted";
-        const isCompleted = stockIn.remarks === "Completed" || stockIn.remarks === "This Transaction Has Been Closed";
-        const isPending   = !!stockIn.pending_unpost_request;
+    ...(canAdmin ? [
+      columnHelper.accessor("commit", {
+        id: "commit",
+        header: "Commit",
+        cell: ({ row }) => {
+          const stockIn = row.original;
+          const isPosted = stockIn.commit === "Posted";
+          const isCompleted = stockIn.remarks === "Completed" || stockIn.remarks === "This Transaction Has Been Closed";
+          const isPending = !!stockIn.pending_unpost_request;
 
-        return isPosted ? (
-          <div className="flex flex-col items-start gap-1">
-            <Button size="sm" variant="secondary" disabled className="gap-1">
-              <Lock className="size-4" />
-              {isPending ? "Unpost pending" : "Posted"}
-            </Button>
-
-            {stockIn.latest_unpost_request?.status === "Rejected" && (
-              <p
-                className="mt-1 max-w-[200px] whitespace-normal break-words text-xs text-red-600"
-                title={stockIn.latest_unpost_request.review_note ?? ""}
-              >
-                Rejected: {stockIn.latest_unpost_request.review_note}
-              </p>
-            )}
-          </div>
-        ) : (
-          <Button
-            size="sm"
-            disabled={!isCompleted}
-            onClick={() => onPost(stockIn)}
-            className="gap-1"
-          >
-            <Unlock className="size-4" /> Post
-          </Button>
-        );
-      },
-      filterFn: (row, columnId, filterValue) => !filterValue || row.getValue(columnId) === filterValue,
-      enableSorting: false,
-      enableHiding: false,
-    }),
-    columnHelper.display({
-      id: "actions",
-      cell: ({ row }) => {
-        const stockIn = row.original;
-        const isPosted = stockIn.commit === "Posted";
-
-        return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
+          return isPosted ? (
+            <div className="flex flex-col items-start gap-1">
+              <Button size="sm" variant="secondary" disabled className="gap-1">
+                <Lock className="size-4" />
+                {isPending ? "Unpost pending" : "Posted"}
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel className="text-muted-foreground">
-                Actions
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {!isPosted && (
-                <DropdownMenuItem onClick={() => onEdit(stockIn)}>
-                  <PencilIcon /> Edit
-                </DropdownMenuItem>
+
+              {stockIn.latest_unpost_request?.status === "Rejected" && (
+                <p
+                  className="mt-1 max-w-[200px] whitespace-normal break-words text-xs text-red-600"
+                  title={stockIn.latest_unpost_request.review_note ?? ""}
+                >
+                  Rejected: {stockIn.latest_unpost_request.review_note}
+                </p>
               )}
-              {!isPosted && (
-                <DropdownMenuItem onClick={() => onView(stockIn)}>
-                  <PlusCircleIcon /> Items
-                </DropdownMenuItem>
-              )}
-              {!isPosted && (
-                <DropdownMenuItem onClick={() => onDelete(stockIn)}>
-                  <Trash2Icon /> Delete
-                </DropdownMenuItem>
-              )}
-              {isPosted && (
-                <DropdownMenuItem onClick={() => onView(stockIn)}>
-                  <Eye /> Preview Posted
-                </DropdownMenuItem>
-              )}
-              {isPosted && !stockIn.pending_unpost_request && (
-                <DropdownMenuItem onClick={() => onUnpost(stockIn)}>
-                  <Unlock /> Request Unpost
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        );
-      },
-    }),
+            </div>
+          ) : (
+            <Button
+              size="sm"
+              disabled={!isCompleted}
+              onClick={() => onPost(stockIn)}
+              className="gap-1"
+            >
+              <Unlock className="size-4" /> Post
+            </Button>
+          );
+        },
+        filterFn: (row, columnId, filterValue) => !filterValue || row.getValue(columnId) === filterValue,
+        enableSorting: false,
+        enableHiding: false,
+      }),
+      columnHelper.display({
+        id: "actions",
+        cell: ({ row }) => {
+          const stockIn = row.original;
+          const isPosted = stockIn.commit === "Posted";
+
+          return (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                  <span className="sr-only">Open menu</span>
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel className="text-muted-foreground">
+                  Actions
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {!isPosted && (
+                  <DropdownMenuItem onClick={() => onEdit(stockIn)}>
+                    <PencilIcon /> Edit
+                  </DropdownMenuItem>
+                )}
+                {!isPosted && (
+                  <DropdownMenuItem onClick={() => onView(stockIn)}>
+                    <PlusCircleIcon /> Items
+                  </DropdownMenuItem>
+                )}
+                {!isPosted && (
+                  <DropdownMenuItem onClick={() => onDelete(stockIn)}>
+                    <Trash2Icon /> Delete
+                  </DropdownMenuItem>
+                )}
+                {isPosted && (
+                  <DropdownMenuItem onClick={() => onView(stockIn)}>
+                    <Eye /> Preview Posted
+                  </DropdownMenuItem>
+                )}
+                {isPosted && !stockIn.pending_unpost_request && (
+                  <DropdownMenuItem onClick={() => onUnpost(stockIn)}>
+                    <Unlock /> Request Unpost
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          );
+        },
+      }),
+    ] : [])
   ]);

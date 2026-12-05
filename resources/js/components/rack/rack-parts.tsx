@@ -6,6 +6,7 @@ import {
 import {
   Fragment,
   useContext,
+  useState,
   type CSSProperties,
   type ReactNode
 } from "react";
@@ -64,8 +65,11 @@ export const SlotCell = ({ label, style }: { label: string; style?: CSSPropertie
     pick,
     activeRack,
     viewTiers,
-    filter
+    filter,
+    drag
   } = useContext(RackContext);
+
+  const [over, setOver] = useState(false);
 
   const allocation = byRack.get(label);
   const releasedBoxes = released.get(label);
@@ -78,6 +82,9 @@ export const SlotCell = ({ label, style }: { label: string; style?: CSSPropertie
 
   const filteredOut = !!filter && (allocation ? !filter(allocation) : true);
 
+  const canDrag = !!drag && !!allocation && drag.canDrag(allocation);
+  const isDropTarget = !!drag && drag.source !== null && drag.source !== label;
+
   const dimmed = filteredOut || (query !== "" && !(
     label.toLowerCase().includes(query) ||
     allocation?.product_code?.toLowerCase().includes(query) ||
@@ -85,7 +92,30 @@ export const SlotCell = ({ label, style }: { label: string; style?: CSSPropertie
   ));
 
   return (
-    <div className="relative min-w-0" style={style}>
+    <div className="relative min-w-0"
+      style={style}
+      draggable={canDrag}
+      onDragStart={(e) => {
+        if (!canDrag) return;
+        e.dataTransfer.setData("text/plain", label);
+        e.dataTransfer.effectAllowed = "move";
+        drag!.onStart(label);
+      }}
+      onDragEnd={() => { setOver(false); drag?.onEnd(); }}
+      onDragOver={(e) => {
+        if (!isDropTarget) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        if (!isDropTarget) return;
+        e.preventDefault();
+        setOver(false);
+        drag!.onDrop(label);
+      }}
+    >
       <Tooltip>
         <TooltipTrigger asChild>
           <button
@@ -113,6 +143,9 @@ export const SlotCell = ({ label, style }: { label: string; style?: CSSPropertie
               dimmed && "opacity-25",
               activeRack === label && "ring-2 ring-primary ring-offset-2",
               allocation && onInspect && "cursor-pointer hover:brightness-95",
+              canDrag && "cursor-grab active:cursor-grabbing",
+              drag?.source === label && "opacity-40",
+              over && "ring-2 ring-primary ring-offset-1 bg-primary/10",
             )}>
             <span className="flex h-[var(--label-h)] items-center justify-center bg-muted px-0.5 text-[length:var(--label-fs)] font-medium">
               {label}

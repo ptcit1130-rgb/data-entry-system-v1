@@ -8,19 +8,27 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
+import { usePage } from "@inertiajs/react";
 
-export function NavMain({ items }: { items: NavItem[] }) {
+export function NavMain({ items  = [], label }: { items: NavItem[], label?: string; }) {
   const { isCurrentUrl } = useCurrentUrl();
+
+  const { url } = usePage();
+  const path = url.split("?")[0];
+
+  const isItemActive = (item: NavItem) =>
+    isCurrentUrl(item.href) ||
+    (item.activePaths ?? []).some((p) => path === p || path.startsWith(p + '/'));
 
   return (
     <SidebarGroup className="px-2 py-0">
-      <SidebarGroupLabel>Platform</SidebarGroupLabel>
+      {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.title}>
             <SidebarMenuButton
               asChild
-              isActive={isCurrentUrl(item.href)}
+              isActive={isItemActive(item)}
               tooltip={{ children: item.title }}
             >
               <Link href={item.href} prefetch>

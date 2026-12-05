@@ -9,6 +9,7 @@ use App\Models\BusinessPartner;
 use App\Models\ProductItem;
 use App\Models\StockOut;
 use App\Models\StockOutItem;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class StockOutController extends Controller
@@ -16,7 +17,7 @@ class StockOutController extends Controller
   /**
    * Display a listing of the resource.
    */
-  public function index()
+  public function index(Request $request)
   {
     $stockOut = StockOut::query()
       ->with('branchLocation.businessPartner')
@@ -31,6 +32,9 @@ class StockOutController extends Controller
     return Inertia::render('stock-out/page', [
       'stock_outs'        => $stockOut,
       'business_partners' => $businessPartner,
+      'can' => [
+        'adminRole' => $request->user()->hasRole(['admin', 'inventory controller']),
+      ],
     ]);
   }
 

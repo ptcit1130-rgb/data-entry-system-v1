@@ -8,21 +8,21 @@ use Spatie\Permission\PermissionRegistrar;
 
 class RoleSeeder extends Seeder
 {
+  /**
+   * Run the database seeds.
+   */
+  public function run(): void
+  {
     /**
-     * Run the database seeds.
+     * This reset cached roles and permissions
      */
-    public function run(): void
-    {
-        /**
-         * This reset cached roles and permissions
-         */
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+    app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        /**
-         * This function is to create 3 Role from Laravel Spatie 
-         */
-        Role::firstOrCreate(['name' => config('platform.admin.role')]);
-        Role::firstOrCreate(['name' => config('platform.audit.role')]);
-        Role::firstOrCreate(['name' => config('platform.IC.role')]);
-    }
+    /**
+     * This function is to create 3 Role from Laravel Spatie 
+     */
+    Role::firstOrCreate(['name' => config('platform.admin.role')]);
+    Role::firstOrCreate(['name' => config('platform.audit.role')]);
+    Role::firstOrCreate(['name' => config('platform.IC.role')]);
+  }
 }

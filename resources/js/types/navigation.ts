@@ -13,4 +13,6 @@ export type NavItem = {
   icon?: LucideIcon | null;
   isActive?: boolean;
   trailing?: ReactNode;
+  /** extra URL prefixes that should also mark this item active */
+  activePaths?: string[];
 };

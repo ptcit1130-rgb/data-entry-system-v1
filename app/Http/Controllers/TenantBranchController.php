@@ -12,78 +12,76 @@ use Inertia\Response;
 
 class TenantBranchController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request): Response
-    {
-        $tenantBranches = $request->user()
-            ->tenantBranches()
-            ->latest()
-            ->get();
+  /**
+   * Display a listing of the resource.
+   */
+  public function index(Request $request): Response
+  {
+    $tenantBranches = $request->user()
+      ->tenantBranches()
+      ->latest()
+      ->get();
 
-        return Inertia::render('tenant-branch/page', [
-            'tenant_branches' => $tenantBranches
-        ]);
-    }
+    return Inertia::render('tenant-branch/page', [
+      'tenant_branches' => $tenantBranches
+    ]);
+  }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(
-        StoreTenantBranchRequest $request
-    ) {
-        $request->user()
-            ->tenantBranches()
-            ->create($request->validated());
+  /**
+   * Store a newly created resource in storage.
+   */
+  public function store(
+    StoreTenantBranchRequest $request
+  ) {
+    $request->user()
+      ->tenantBranches()
+      ->create($request->validated());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Tenant branch created successfully.')]);
+    Inertia::flash('toast', ['type' => 'success', 'message' => __('Tenant branch created successfully.')]);
 
-        return back();
-    }
+    return back();
+  }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(TenantBranch $tenantBranch)
-    {
-        $inventoryMovement = $tenantBranch
-            ->inventoryMovements()
-            ->with(['tenantBranch', 'productCategory'])
-            ->latest()
-            ->get();
+  /**
+   * Display the specified resource.
+   */
+  public function show(TenantBranch $tenantBranch)
+  {
+    $inventoryMovement = $tenantBranch
+      ->inventoryMovements()
+      ->with(['tenantBranch', 'productCategory'])
+      ->get();
 
-        return Inertia::render('inventory-movement/page', [
-            'tenant_branches'    => $tenantBranch,
-            'inventory_products' => $inventoryMovement,
-            'product_categories' => ProductCategory::all()
-        ]);
-    }
+    return Inertia::render('inventory-movement/page', [
+      'tenant_branches'    => $tenantBranch,
+      'inventory_products' => $inventoryMovement,
+      'product_categories' => ProductCategory::all()
+    ]);
+  }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(
-        UpdateTenantBranchRequest $request,
-        TenantBranch $tenantBranch
-    ) {
-        $tenantBranch->update($request->validated());
+  /**
+   * Update the specified resource in storage.
+   */
+  public function update(
+    UpdateTenantBranchRequest $request,
+    TenantBranch $tenantBranch
+  ) {
+    $tenantBranch->update($request->validated());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Tenant branch updated successfully.')]);
+    Inertia::flash('toast', ['type' => 'success', 'message' => __('Tenant branch updated successfully.')]);
 
-        return back();
-    }
+    return back();
+  }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(TenantBranch $tenantBranch)
-    {
-        $tenantBranch->delete();
+  /**
+   * Remove the specified resource from storage.
+   */
+  public function destroy(TenantBranch $tenantBranch)
+  {
+    $tenantBranch->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Tenant branch deleted successfully.')]);
+    Inertia::flash('toast', ['type' => 'success', 'message' => __('Tenant branch deleted successfully.')]);
 
-        return back();
-
-    }
+    return back();
+  }
 }

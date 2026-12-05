@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BusinessPartner } from "@/types/business-partner";
 import { createColumnHelper } from "@tanstack/react-table";
-import { ArrowUpDown, Eye, MapPin, MoreHorizontal, PencilIcon, Trash2Icon } from "lucide-react";
+import { ArrowUpDown, Eye, MapPin, MoreHorizontal, PencilIcon, PlusCircleIcon, Trash2Icon } from "lucide-react";
 import { 
     DropdownMenu, 
     DropdownMenuContent, 
@@ -95,11 +95,11 @@ export const columns = ({onEdit, onView, onDelete } : ColumnProps) =>  columnHel
                         <DropdownMenuItem onClick={() => onEdit(businessPartner)}>
                             <PencilIcon/> Edit
                         </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onView(businessPartner)}>
+                            <PlusCircleIcon /> Branch
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onDelete(businessPartner)}>
                             <Trash2Icon/> Delete
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => onView(businessPartner)}>
-                            <MapPin/> Branch
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

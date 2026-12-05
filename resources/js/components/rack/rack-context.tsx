@@ -11,7 +11,18 @@ export type RackAllocation = RackDistribution & {
   description?: string;
   transaction_number?: string;
   stock_in_uuid?: string;
+
+  stacking?: number;
 };
+
+export type DragState = {
+  source: string | null;
+  canDrag: (rack: RackAllocation) => boolean;
+  onStart: (rack: string) => void;
+  onEnd: () => void;
+  onDrop: (to: string) => void;
+};
+
 
 export type PickState = {
   productUuid: string;
@@ -34,6 +45,8 @@ export type RackContextValue = {
   activeRack?: string | null;
   viewTiers?: boolean;                          // color by expiry tier instead of Full/Partial
   filter?: (r: RackAllocation) => boolean;      // racks that do NOT match are dimmed
+
+  drag?: DragState;
 };
 
 export const RackContext = createContext<RackContextValue>({

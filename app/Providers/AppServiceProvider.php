@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\StockInItem;
 use App\Observers\StockInItemObserver;
+use App\Support\CurrentTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
    */
   public function register(): void
   {
-    //
+    $this->app->singleton(CurrentTenant::class);
   }
 
   /**

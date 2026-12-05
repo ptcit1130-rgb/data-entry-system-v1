@@ -42,6 +42,8 @@ import { ProductItem } from "@/types/product-item";
 import { show, store } from "@/routes/stock-out-items";
 import { StockOut } from "@/types/stock-out";
 import { pick } from "@/routes/stock-outs";
+import { FileSpreadsheet } from "lucide-react";
+import { withdrawalSlip } from "@/routes/stock-outs";
 
 type Props = {
   stock_out: StockOut;
@@ -126,7 +128,13 @@ export default function Page({ stock_out, stoct_out_items, product_items }: Prop
               Manage stock out items records.
             </p>
           </div>
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" asChild>
+              <a href={withdrawalSlip.url(stock_out.uuid)}>
+                <FileSpreadsheet /> Export slip
+              </a>
+            </Button>
+            
             <Button onClick={() => setOpen(true)}>
               <PlusCircleIcon /> New
             </Button>

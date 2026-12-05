@@ -13,78 +13,81 @@ use Inertia\Response;
 
 class BusinessPartnerController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request): Response
-    {
-        $businessPartners = $request->user()
-            ->businessPartners()
-            ->latest()
-            ->get();
+  /**
+   * Display a listing of the resource.
+   */
+  public function index(Request $request): Response
+  {
+    $businessPartners = $request->user()
+      ->businessPartners()
+      ->latest()
+      ->get();
 
-        return Inertia::render('business-partner/page', [
-            'business_partners' => $businessPartners
-        ]);
-    }
+    return Inertia::render('business-partner/page', [
+      'business_partners' => $businessPartners,
+      'can' => [
+        'adminRole' => $request->user()->hasRole(['admin', 'audit']),
+      ],
+    ]);
+  }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(
-        StoreBusinessPartnerRequest $request
-    ) {
-        BusinessPartner::create([
-            ...$request->validated(),
-            'user_id' => $request->user()->id
-        ]);
+  /**
+   * Store a newly created resource in storage.
+   */
+  public function store(
+    StoreBusinessPartnerRequest $request
+  ) {
+    BusinessPartner::create([
+      ...$request->validated(),
+      'user_id' => $request->user()->id
+    ]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Business partner created successfully.')]);
+    Inertia::flash('toast', ['type' => 'success', 'message' => __('Business partner created successfully.')]);
 
-        return back();
-    }
+    return back();
+  }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(BusinessPartner $businessPartner)
-    {
-        $branchLocations = $businessPartner
-            ->branchLocations()
-            ->with(['businessPartner', 'distributorSpecialist'])
-            ->latest()
-            ->get();
+  /**
+   * Display the specified resource.
+   */
+  public function show(BusinessPartner $businessPartner)
+  {
+    $branchLocations = $businessPartner
+      ->branchLocations()
+      ->with(['businessPartner', 'distributorSpecialist'])
+      ->latest()
+      ->get();
 
-        return Inertia::render('branch-location/page', [
-            'business_partner' => $businessPartner,
-            'branch_locations' => $branchLocations,
-            'specialists'      => DistributorSpecialist::all(),
-        ]);
-    }
+    return Inertia::render('branch-location/page', [
+      'business_partner' => $businessPartner,
+      'branch_locations' => $branchLocations,
+      'specialists'      => DistributorSpecialist::all(),
+    ]);
+  }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(
-        UpdateBusinessPartnerRequest $request,
-        BusinessPartner $businessPartner
-    ) {
-        $businessPartner->update($request->validated());
+  /**
+   * Update the specified resource in storage.
+   */
+  public function update(
+    UpdateBusinessPartnerRequest $request,
+    BusinessPartner $businessPartner
+  ) {
+    $businessPartner->update($request->validated());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Business partner updated successfully.')]);
+    Inertia::flash('toast', ['type' => 'success', 'message' => __('Business partner updated successfully.')]);
 
-        return back();
-    }
+    return back();
+  }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(BusinessPartner $businessPartner)
-    {
-        $businessPartner->delete();
+  /**
+   * Remove the specified resource from storage.
+   */
+  public function destroy(BusinessPartner $businessPartner)
+  {
+    $businessPartner->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Business partner deleted successfully.')]);
+    Inertia::flash('toast', ['type' => 'success', 'message' => __('Business partner deleted successfully.')]);
 
-        return back();
-    }
+    return back();
+  }
 }

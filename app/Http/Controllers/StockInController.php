@@ -29,6 +29,9 @@ class StockInController extends Controller
           'latestUnpostRequest:id,stock_in_id,status,review_note',
         ])
         ->latest()->get(),
+      'can' => [
+        'adminRole' => $user->hasRole(['admin', 'inventory controller']),
+      ],
     ]);
   }
 

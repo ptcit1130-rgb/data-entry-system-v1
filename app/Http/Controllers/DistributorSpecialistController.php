@@ -11,69 +11,72 @@ use Illuminate\Http\Request;
 
 class DistributorSpecialistController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request): Response
-    {
-        $user = $request->user();
+  /**
+   * Display a listing of the resource.
+   */
+  public function index(Request $request): Response
+  {
+    $user = $request->user();
 
-        $specialists = $user->distributorSpecialists()->latest()->get();
+    $specialists = $user->distributorSpecialists()->latest()->get();
 
-        return Inertia::render('distributor-specialists/page', [
-            'specialists' => $specialists
-        ]);
-    }
+    return Inertia::render('distributor-specialists/page', [
+      'specialists' => $specialists,
+      'can' => [
+        'create' => $user->hasRole(['admin', 'audit']),
+      ],
+    ]);
+  }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(
-        StoreDistributorSpecialistRequest $request
-    ) {
-        DistributorSpecialist::create([
-            ...$request->validated(),
-            'user_id' => $request->user()->id
-        ]);
+  /**
+   * Store a newly created resource in storage.
+   */
+  public function store(
+    StoreDistributorSpecialistRequest $request
+  ) {
+    DistributorSpecialist::create([
+      ...$request->validated(),
+      'user_id' => $request->user()->id
+    ]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Distributor specialist created successfully.')]);
+    Inertia::flash('toast', ['type' => 'success', 'message' => __('Distributor specialist created successfully.')]);
 
-        return back();
-    }
+    return back();
+  }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(
-        DistributorSpecialist $distributorSpecialist
-    ) {
-        //
-    }
+  /**
+   * Display the specified resource.
+   */
+  public function show(
+    DistributorSpecialist $distributorSpecialist
+  ) {
+    //
+  }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(
-        UpdateDistributorSpecialistRequest $request,
-        DistributorSpecialist $distributorSpecialist
-    ) {
-        $distributorSpecialist->update($request->validated());
+  /**
+   * Update the specified resource in storage.
+   */
+  public function update(
+    UpdateDistributorSpecialistRequest $request,
+    DistributorSpecialist $distributorSpecialist
+  ) {
+    $distributorSpecialist->update($request->validated());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Distributor specialist updated successfully.')]);
+    Inertia::flash('toast', ['type' => 'success', 'message' => __('Distributor specialist updated successfully.')]);
 
-        return back();
-    }
+    return back();
+  }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(
-        DistributorSpecialist $distributorSpecialist
-    ) {
-        $distributorSpecialist->delete();
+  /**
+   * Remove the specified resource from storage.
+   */
+  public function destroy(
+    DistributorSpecialist $distributorSpecialist
+  ) {
+    $distributorSpecialist->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Distributor specialist deleted successfully.')]);
+    Inertia::flash('toast', ['type' => 'success', 'message' => __('Distributor specialist deleted successfully.')]);
 
-        return back();
-    }
+    return back();
+  }
 }

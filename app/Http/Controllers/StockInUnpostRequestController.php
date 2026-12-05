@@ -62,9 +62,20 @@ class StockInUnpostRequestController extends Controller
 
   public function approve(Request $request, StockInUnpostRequest $stockInUnpostRequest)
   {
-    abort_if($stockInUnpostRequest->status !== StockInUnpostStatus::Pending->value, 422, 'Already reviewed.');
-    abort_if($stockInUnpostRequest->requested_by === $request->user()->id, 403, 'You cannot review your own request.');
-    abort_if($stockInUnpostRequest->stockIn->commit !== 'Posted', 422, 'Transaction is not posted.');
+    if ($stockInUnpostRequest->requested_by === $request->user()->id) {
+      Inertia::flash('toast', ['type' => 'error', 'message' => __('You cannot review your own request.')]);
+      return back();
+    }
+
+    if ($stockInUnpostRequest->status !== StockInUnpostStatus::Pending->value) {
+      Inertia::flash('toast', ['type' => 'error', 'message' => __('Already reviewed.')]);
+      return back();
+    }
+
+    if ($stockInUnpostRequest->stockIn->commit !== 'Posted') {
+      Inertia::flash('toast', ['type' => 'error', 'message' => __('Transaction is not posted.')]);
+      return back();
+    }
 
     DB::transaction(function () use ($request, $stockInUnpostRequest) {
       $stockInUnpostRequest->update([

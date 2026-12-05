@@ -57,13 +57,16 @@ import { Textarea } from "@/components/ui/textarea";
 
 type Props = {
   stock_ins: StockIn[];
+  can: {
+    adminRole: boolean;
+  }
 }
 
-export default function Page({ stock_ins }: Props) {
-  const [sorting, setSorting]                   = useState<SortingState>([]);
-  const [columnFilters, setColumnFilters]       = useState<ColumnFiltersState>([]);
+export default function Page({ stock_ins, can }: Props) {
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
-  const [rowSelection, setRowSelection]         = useState({});
+  const [rowSelection, setRowSelection] = useState({});
 
   const [open, setOpen] = useState(false);
 
@@ -128,6 +131,7 @@ export default function Page({ stock_ins }: Props) {
       setReasonError(undefined);
       setUnpostTarget(stockIn);
     },
+    canAdmin: can.adminRole,
   });
 
   const table = useTable({
@@ -186,14 +190,16 @@ export default function Page({ stock_ins }: Props) {
             </p>
           </div>
           <div className="flex justify-end">
-            <Button onClick={() => {
-              setSelectStockIn(null)
-              setDateReceived(undefined);
-              setIsEditing(false);
-              setOpen(true);
-            }}>
-              <PlusCircleIcon /> New
-            </Button>
+            {can.adminRole && (
+              <Button onClick={() => {
+                setSelectStockIn(null)
+                setDateReceived(undefined);
+                setIsEditing(false);
+                setOpen(true);
+              }}>
+                <PlusCircleIcon /> New
+              </Button>
+            )}
           </div>
           <div className="flex items-center justify-between py-4 gap-5">
             <Input placeholder="Filter product transaction number..." className="max-w-sm"

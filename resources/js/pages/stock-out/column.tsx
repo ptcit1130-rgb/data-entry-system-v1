@@ -21,9 +21,10 @@ type columnProps = {
   onEdit: (stockOut: StockOut) => void;
   onView: (stockOut: StockOut) => void;
   onDelete: (stockOut: StockOut) => void;
+  canManage: boolean;
 }
 
-export const columns = ({ onEdit, onView, onDelete }: columnProps) =>
+export const columns = ({ onEdit, onView, onDelete, canManage }: columnProps) =>
   columnHelper.columns([
     columnHelper.display({
       id: "select",
@@ -125,36 +126,38 @@ export const columns = ({ onEdit, onView, onDelete }: columnProps) =>
       /** exact match instead of the default "includesString" */
       filterFn: (row, columnId, filterValue) => !filterValue || row.getValue(columnId) === filterValue,
     }),
-    columnHelper.display({
-      id: "actions",
-      cell: ({ row }) => {
-        const stockOut = row.original;
+    ...(canManage ? [
+      columnHelper.display({
+        id: "actions",
+        cell: ({ row }) => {
+          const stockOut = row.original;
 
-        return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel className="text-muted-foreground">
-                Actions
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>
-                <PencilIcon /> Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onView(stockOut)}>
-                <PlusCircleIcon /> Items
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Trash2Icon /> Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        );
-      },
-    }),
+          return (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="h-8 w-8 p-0">
+                  <span className="sr-only">Open menu</span>
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel className="text-muted-foreground">
+                  Actions
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <PencilIcon /> Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onView(stockOut)}>
+                  <PlusCircleIcon /> Items
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <Trash2Icon /> Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          );
+        },
+      }),
+    ] : [])
   ])

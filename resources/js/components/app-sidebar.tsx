@@ -1,6 +1,5 @@
 import { Link } from "@inertiajs/react";
 import {
-    BookOpen,
     Activity,
     LayoutGrid,
     NotebookTabs,
@@ -12,6 +11,7 @@ import {
     ReceiptTextIcon,
     History,
     Layers2Icon,
+    FileChartColumn,
 } from "lucide-react";
 import AppLogo from "@/components/app-logo";
 import { NavFooter } from "@/components/nav-footer";
@@ -43,64 +43,66 @@ import { index as rackingIndex } from "@/routes/racking";
 import { index as stockInHistory } from "@/routes/stock-in-histories";
 import { index as stockOutHistory } from "@/routes/stock-out-histories";
 import { index as activityLogs } from "@/routes/activity-logs";
+import { NavCollapsible } from "@/components/nav-collapsible";
 
-const mainNavItems: NavItem[] = [
+const platformItems: NavItem[] = [
     { title: "Dashboard", href: dashboard(), icon: LayoutGrid },
-    { title: "Tenant Branch", href: tenantBranchIndex(), icon: Warehouse },
+];
+
+const masterDataItems: NavItem[] = [
+    { title: "Tenants", href: tenantBranchIndex(), icon: Warehouse },
+    { title: "Products", href: productCategoryIndex(), icon: NotebookTabs },
+    { title: "Product Items", href: productItemIndex(), icon: ListStart },
+    { title: "Specialists", href: specialistIndex(), icon: UserCog },
     {
-        title: "Product Category",
-        href: productCategoryIndex(),
-        icon: NotebookTabs,
-    },
-    { title: "Product Item", href: productItemIndex(), icon: ListStart },
-    { title: "Distributor Specialist", href: specialistIndex(), icon: UserCog },
-    {
-        title: "Business Partner",
+        title: "Distributors",
         href: businessPartnerIndex(),
         icon: BriefcaseBusiness,
     },
+];
+
+const inventoryItems: NavItem[] = [
     { title: "Stock In", href: stockInIndex(), icon: ChartCandlestick },
     { title: "Stock Out", href: stockOutIndex(), icon: ReceiptTextIcon },
     { title: "Racking Details", href: rackingIndex(), icon: Layers2Icon },
+    { title: "Reports", href: "#", icon: FileChartColumn },
 ];
 
-const footerNavItems: NavItem[] = [
+const historyItems = [
     {
-        title: "Stocks In History",
+        title: "Stock In",
         href: stockInHistory(),
-        icon: History,
+        icon: ChartCandlestick,
     },
     {
-        title: "Stocks Out History",
+        title: "Stock Out",
         href: stockOutHistory(),
-        icon: History,
-    },
-    {
-        title: "Activity Logs",
-        href: activityLogs(),
-        icon: Activity,
+        icon: ReceiptTextIcon,
     },
 ];
 
 export function AppSidebar() {
-    const { auth, unpostPendingCount } = usePage().props as any;
+    const { auth } = usePage().props as any;
 
     const isReviewer = (auth?.roles ?? []).some((r: string) =>
         ["audit", "admin"].includes(r),
     );
 
-    const navItems: NavItem[] = [
-        ...mainNavItems,
-        ...(isReviewer
-            ? [
-                  {
-                      title: "Requests",
-                      href: stockInUnpostRequestIndex(),
-                      icon: ClipboardCheck,
-                      trailing: <UnpostBellBadge />,
-                  },
-              ]
-            : []),
+    const reviewItems: NavItem[] = [
+        {
+            title: "Requests",
+            href: stockInUnpostRequestIndex(),
+            icon: ClipboardCheck,
+            trailing: <UnpostBellBadge />,
+        },
+    ];
+
+    const footerNavItems: NavItem[] = [
+        {
+            title: "Activity Logs",
+            href: activityLogs(),
+            icon: Activity,
+        },
     ];
 
     return (
@@ -118,10 +120,19 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={navItems} />
+                <NavMain items={platformItems} label="Home" />
+                <NavMain items={masterDataItems} label="Master Data" />
+                <NavMain items={inventoryItems} label="Inventory" />
+                <NavCollapsible
+                    label="Records"
+                    title="History"
+                    icon={History}
+                    items={historyItems}
+                />
             </SidebarContent>
 
             <SidebarFooter>
+                {isReviewer && <NavMain items={reviewItems} label="Review" />}
                 <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>

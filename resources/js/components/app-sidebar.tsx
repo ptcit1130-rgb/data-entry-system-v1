@@ -11,7 +11,8 @@ import {
   ReceiptTextIcon,
   History,
   Layers2Icon,
-  CircleUserRound
+  SlidersHorizontal, 
+  UserCircle2
 } from "lucide-react";
 import AppLogo from "@/components/app-logo";
 import { NavFooter } from "@/components/nav-footer";
@@ -44,22 +45,27 @@ import { index as stockInHistory } from "@/routes/stock-in-histories";
 import { index as stockOutHistory } from "@/routes/stock-out-histories";
 import { index as activityLogs } from "@/routes/activity-logs";
 import { NavCollapsible } from "@/components/nav-collapsible";
+import { index as stockAdjustment } from '@/routes/stock-adjustments';
+import { index as UserAccount } from '@/routes/users';
 
 const platformItems: NavItem[] = [
   { title: "Dashboard", href: dashboard(), icon: LayoutGrid },
 ];
 
-const Users: NavItem[] = [
+const tenancyItems: NavItem[] = [
   {
     title: "Tenancy",
     href: tenantBranchIndex(),
     icon: Warehouse,
-    activePaths: [
-      "/tenant-branches",
-      "/inventory-movements"
-    ]
+    activePaths: ["/tenant-branches", "/inventory-movements"],
   },
 ];
+
+const accountItem: NavItem = {
+  title: "Accounts",
+  href: UserAccount(),
+  icon: UserCircle2,
+};
 
 const masterDataItems: NavItem[] = [
   { title: "Products", href: productCategoryIndex(), icon: NotebookTabs },
@@ -96,9 +102,13 @@ const inventoryItems: NavItem[] = [
     ]
   },
   {
-    title: "Stocks Adjustment",
-    href: "#",
-    icon: ReceiptTextIcon,
+    title: "Adjustments",
+    href: stockAdjustment(),
+    icon: SlidersHorizontal,
+    activePaths: [
+      "/stock-adjustments",
+      "/stock-adjustment-items",
+    ]
   },
   {
     title: "Racking",
@@ -134,9 +144,16 @@ export function AppSidebar() {
 
   const hasRole = (...names: string[]) => roles.some((r) => names.includes(r));
 
-  const isReviewer       = hasRole("audit", "admin");
-  const hasFullAccess    = hasRole("admin", "audit", "inventory controller");
   const rackingOnlyItems = inventoryItems.filter((i) => i.title === "Racking");
+
+  const isSuperAdmin  = hasRole("super admin");
+  const isReviewer    = hasRole("audit", "admin");
+  const hasFullAccess = hasRole("super admin", "admin", "audit", "inventory controller");
+
+  const managementItems: NavItem[] = [
+    ...tenancyItems,
+    ...(isSuperAdmin ? [accountItem] : []),
+  ];
 
   const reviewItems: NavItem[] = [
     {
@@ -174,7 +191,7 @@ export function AppSidebar() {
 
         {hasFullAccess ? (
           <>
-            <NavMain items={Users} label="Management" />
+            <NavMain items={managementItems} label="Management" />
             <NavMain items={masterDataItems} label="Master Data" />
             <NavMain items={inventoryItems} label="Inventory" />
             <NavCollapsible label="Records" title="History" icon={History} items={historyItems} />

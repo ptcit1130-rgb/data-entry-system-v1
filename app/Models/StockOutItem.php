@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use App\Models\Scopes\ScopedToTenantBranch;
 
 #[Fillable([
     'stock_out_id',
@@ -16,8 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
     'status',
 ])]
 class StockOutItem extends Model
-{   
-    use HasUuids;
+{
+    use HasUuids, ScopedToTenantBranch;
 
     /**
      * Get the route key for the model.
@@ -53,8 +54,8 @@ class StockOutItem extends Model
     }
 
     /**
-    * @return BelongsTo<StockOut, $this>
-    */
+     * @return BelongsTo<StockOut, $this>
+     */
     public function stockOut(): BelongsTo
     {
         return $this->belongsTo(StockOut::class);
@@ -81,5 +82,10 @@ class StockOutItem extends Model
             'stock_in_item_id',
             'product_item_id'
         );
+    }
+
+    public function tenantScopeVia(): string
+    {
+        return 'stockOut';
     }
 }

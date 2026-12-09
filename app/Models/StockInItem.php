@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use App\Enums\StockInItemStatus;
+use App\Models\Scopes\ScopedToTenantBranch;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use App\Observers\StockInItemObserver;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class StockInItem extends Model
 {
-  use HasUuids;
+  use HasUuids, ScopedToTenantBranch;
 
   protected $appends = ['racking'];
 
@@ -99,18 +100,15 @@ class StockInItem extends Model
   }
 
   /**
-   * @return BelongsTo<StockIn, $this>
-   */
-  public function user(): BelongsTo
-  {
-    return $this->belongsTo(User::class);
-  }
-
-  /**
    * @return HasMany<StockInItemHistory, $this>
    */
   public function stockInItemHistories(): HasMany
   {
     return $this->hasMany(StockInItemHistory::class);
+  }
+
+  public function tenantScopeVia(): string
+  {
+    return 'stockIn';
   }
 }

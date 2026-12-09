@@ -35,8 +35,9 @@ import {
   PopoverTrigger
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { store, show } from "@/routes/stock-outs";
+import { store, show, download } from "@/routes/stock-outs";
 import { BusinessPartner } from "@/types/business-partner";
+import { ExportDialog } from "@/components/export-dialog";
 
 type Props = {
   stock_outs: StockOut[];
@@ -118,7 +119,11 @@ export default function Page({ stock_outs, business_partners, can }: Props) {
               Manage stock out records.
             </p>
           </div>
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
+            <ExportDialog
+              title="Export stock out"
+              href={(query) => download.url({ query })}
+            />
             {can.adminRole && (
               <Button onClick={() => setOpen(true)}>
                 <PlusCircleIcon /> New

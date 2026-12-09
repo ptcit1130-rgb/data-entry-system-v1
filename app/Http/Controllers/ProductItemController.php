@@ -30,7 +30,7 @@ class ProductItemController extends Controller
         'categories' => ProductCategory::all(),
       ],
       'can' => [
-        'adminRole' => $request->user()->hasRole(['admin', 'audit']),
+        'adminRole' => $request->user()->hasRole(['admin']),
       ],
     ]);
   }

@@ -5,25 +5,34 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
+use Spatie\Permission\Models\Permission;
 
 class RoleSeeder extends Seeder
 {
-  /**
-   * Run the database seeds.
-   */
-  public function run(): void
-  {
     /**
-     * This reset cached roles and permissions
+     * Run the database seeds.
      */
-    app()[PermissionRegistrar::class]->forgetCachedPermissions();
+    public function run(): void
+    {
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-    /**
-     * This function is to create 3 Role from Laravel Spatie 
-     */
-    Role::firstOrCreate(['name' => config('platform.admin.role')]);
-    Role::firstOrCreate(['name' => config('platform.audit.role')]);
-    Role::firstOrCreate(['name' => config('platform.IC.role')]);
-    Role::firstOrCreate(['name' => config('platform.WH.role')]);
-  }
+        foreach (['SA', 'admin', 'audit', 'IC', 'WH'] as $key) {
+            $entries = config("platform.$key");
+
+            if (isset($entries['role'])) $entries = [$entries];
+
+            collect($entries)
+                ->pluck('role')
+                ->unique()
+                ->each(function ($roleName) use ($key) {
+                    $role = Role::firstOrCreate(['name' => $roleName]);
+
+                    if ($key === 'SA') {
+                        $role->givePermissionTo(
+                            Permission::firstOrCreate(['name' => 'branches.access-all'])
+                        );
+                    }
+                });
+        }
+    }
 }

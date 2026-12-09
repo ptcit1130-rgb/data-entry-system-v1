@@ -2,60 +2,41 @@
 
 namespace Database\Seeders;
 
+use App\Models\TenantBranch;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-  /**
-   * Run the database seeds.
-   */
-  public function run(): void
-  {
-    $configAdmin = config('platform.admin');
-    $configAudit = config('platform.audit');
-    $configIc    = config('platform.IC');
-    $configWh    = config('platform.WH');
+    public function run(): void
+    {
+        foreach (['SA', 'admin', 'audit', 'IC', 'WH'] as $key) {
+            $entries = config("platform.$key");
 
-    /** Admin User */
-    $admin = User::firstOrCreate(
-      ['email' => $configAdmin['email']],
-      [
-        'name'     => $configAdmin['name'],
-        'password' => Hash::make($configAdmin['password']),
-      ]
-    );
-    $admin->assignRole($configAdmin['role']);
+            if (isset($entries['email'])) $entries = [$entries];
 
-    /** Audit User */
-    $audit = User::firstOrCreate(
-      ['email' => $configAudit['email']],
-      [
-        'name'     => $configAudit['name'],
-        'password' => Hash::make($configAudit['password']),
-      ]
-    );
-    $audit->assignRole($configAudit['role']);
+            foreach ($entries as $config) {
+                $branchId = $config['branch']
+                    ? TenantBranch::where('tenant_name', $config['branch'])
+                    ->firstOrFail()
+                    ->id : null;
 
-    /** Inventory Controller User */
-    $ic = User::firstOrCreate(
-      ['email' => $configIc['email']],
-      [
-        'name'     => $configIc['name'],
-        'password' => Hash::make($configIc['password']),
-      ]
-    );
-    $ic->assignRole($configIc['role']);
+                $user = User::firstOrCreate(
+                    ['email' => $config['email']],
+                    [
+                        'name'     => $config['name'],
+                        'password' => Hash::make($config['password']),
+                    ]
+                );
 
-    /** Warehouse User */
-    $wh = User::firstOrCreate(
-      ['email' => $configWh['email']],
-      [
-        'name'     => $configWh['name'],
-        'password' => Hash::make($configWh['password']),
-      ]
-    );
-    $wh->assignRole($configWh['role']);
-  }
+                $user->forceFill([
+                    'tenant_branch_id'  => $branchId,
+                    'email_verified_at' => now(),
+                ])->save();
+
+                $user->syncRoles($config['role']);
+            }
+        }
+    }
 }

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreTenantBranchRequest;
 use App\Http\Requests\UpdateTenantBranchRequest;
 use App\Models\ProductCategory;
 use App\Models\TenantBranch;
+use App\Support\CurrentTenant;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,15 +18,17 @@ class TenantBranchController extends Controller
    */
   public function index(Request $request): Response
   {
-    $user = $request->user();
+    $user    = $request->user();
+    $isSuper = $user->hasRole('super admin');
 
-    $tenantBranches = TenantBranch::latest()->get();
+    $tenantBranches = TenantBranch::query()
+      ->when(! $isSuper, fn($q) => $q->where('id', $user->tenant_branch_id))
+      ->latest()
+      ->get();
 
     return Inertia::render('tenant-branch/page', [
-      'tenant_branches' => $tenantBranches,
-      'can' => [
-        'adminRole' => $user->hasRole(['admin', 'audit']),
-      ],
+      'tenant_branches' => TenantBranch::latest()->get(),                            // scoped
+      'can'             => ['adminRole' => app(CurrentTenant::class)->isGlobal()],
     ]);
   }
 
@@ -35,6 +38,8 @@ class TenantBranchController extends Controller
   public function store(
     StoreTenantBranchRequest $request
   ) {
+    TenantBranch::create($request->validated());
+    
     $request->user()
       ->tenantBranch()
       ->create($request->validated());
@@ -47,8 +52,15 @@ class TenantBranchController extends Controller
   /**
    * Display the specified resource.
    */
-  public function show(TenantBranch $tenantBranch)
+  public function show(Request $request, TenantBranch $tenantBranch)
   {
+    $user = $request->user();
+
+    abort_unless(
+      $user->hasRole('super admin') || $user->tenant_branch_id === $tenantBranch->id,
+      403
+    );
+
     $inventoryMovement = $tenantBranch
       ->inventoryMovements()
       ->with(['tenantBranch', 'productCategory'])

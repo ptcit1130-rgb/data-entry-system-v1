@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Scopes\ScopedToTenantBranch;
 
 #[Fillable([
     'widrawal_slip_number',
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class StockOut extends Model
 {
-    use HasUuids;
+    use HasUuids, ScopedToTenantBranch;
 
     /**
      * Get the route key for the model.
@@ -80,5 +81,10 @@ class StockOut extends Model
     public function stockOutHistories(): HasMany
     {
         return $this->hasMany(StockOutHistory::class);
+    }
+
+    public function tenantScopeVia(): string
+    {
+        return 'branchLocation';
     }
 }

@@ -9,6 +9,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use App\Models\Scopes\ScopedToTenantBranch;
+use Database\Factories\TenancyBranchFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 #[Fillable([
   'user_id',
@@ -21,9 +25,10 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
   'contact_number',
   'status',
 ])]
+#[UseFactory(TenancyBranchFactory::class)]
 class TenantBranch extends Model
 {
-  use HasUuids;
+  use HasUuids, ScopedToTenantBranch, HasFactory;
 
   protected $appends = ['complete_address'];
 
@@ -98,5 +103,10 @@ class TenantBranch extends Model
         trim("{$this->province}") ?: null,
       ])->filter()->implode(', '),
     );
+  }
+
+  public function tenantScopeColumn(): ?string
+  {
+    return 'id';
   }
 }

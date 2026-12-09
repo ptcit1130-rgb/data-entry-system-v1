@@ -1,28 +1,85 @@
 <?php
 
+use App\Enums\UserRoleStatus;
+
+$password = env('SEED_USER_PASSWORD', 'password');
+$laoag    = 'Laoag Branch';
+$villasis = 'Villasis Branch';
+
 return [
-  'admin' => [
-    'role'     => env('USER_ROLE', 'admin'),
-    'email'    => env('USER_EMAIL', 'ptcadmin@example.com'),
-    'name'     => env('USER_NAME', 'PTC Foodspheer Asia Corp.'),
-    'password' => env('USER_PASSWORD', 'password')
-  ],
-  'audit' => [
-    'role'     => env('USER_ROLE', 'audit'),
-    'email'    => env('USER_EMAIL', 'ptcaudit@example.com'),
-    'name'     => env('USER_NAME', 'PTC Foodspheer Asia Corp.'),
-    'password' => env('USER_PASSWORD', 'password')
-  ],
-  'IC' => [
-    'role'     => env('USER_ROLE', 'inventory controller'),
-    'email'    => env('USER_EMAIL', 'ptcic@example.com'),
-    'name'     => env('USER_NAME', 'PTC Foodspheer Asia Corp.'),
-    'password' => env('USER_PASSWORD', 'password')
-  ],
-  'WH' => [
-    'role'     => env('USER_ROLE', 'warehouse'),
-    'email'    => env('USER_EMAIL', 'ptcwh@example.com'),
-    'name'     => env('USER_NAME', 'PTC Foodspheer Asia Corp.'),
-    'password' => env('USER_PASSWORD', 'password')
-  ]
+    'SA' => [
+        'role'     => UserRoleStatus::SA->value,
+        'email'    => 'ptc.super.admin.ph@gmail.com',
+        'name'     => 'PTC Super Admin',
+        'password' => env('SUPER_ADMIN_PASSWORD', $password),
+        'branch'   => null
+    ],
+
+    'admin' => [
+        [
+            'role'     => UserRoleStatus::Admin->value,
+            'email'    => 'ptc.admin.laoag.ph@gmail.com',
+            'name'     => 'PTC Foodspheer Asia Corp.',
+            'password' => $password,
+            'branch'   => $laoag,
+        ],
+        [
+            'role'     => UserRoleStatus::Admin->value,
+            'email'    => 'ptc.admin.villasis.ph@gmail.com',
+            'name'     => 'PTC Foodspheer Asia Corp.',
+            'password' => $password,
+            'branch'   => $villasis
+        ],
+    ],
+
+    'audit' => [
+        [
+            'role'     => UserRoleStatus::Audit->value,
+            'email'    => 'ptc.audit.laoag.ph@gmail.com',
+            'name'     => 'PTC Foodspheer Asia Corp.',
+            'password' => $password,
+            'branch'   => $laoag
+        ],
+        [
+            'role'     => UserRoleStatus::Audit->value,
+            'email'    => 'ptc.audit.villasis.ph@gmail.com',
+            'name'     => 'PTC Foodspheer Asia Corp.',
+            'password' => $password,
+            'branch'   => $villasis
+        ],
+    ],
+
+    'IC' => [
+        [
+            'role'     => UserRoleStatus::IC->value,
+            'email'    => 'ptc.ic.laoag.ph@gmail.com',
+            'name'     => 'PTC Foodspheer Asia Corp.',
+            'password' => $password,
+            'branch'   => $laoag
+        ],
+        [
+            'role'     => UserRoleStatus::IC->value,
+            'email'    => 'ptc.ic.villasis.ph@gmail.com',
+            'name'     => 'PTC Foodspheer Asia Corp.',
+            'password' => $password,
+            'branch'   => $villasis
+        ],
+    ],
+
+    'WH' => [
+        [
+            'role'     => UserRoleStatus::WH->value,
+            'email'    => 'ptc.wh.laoag.ph@gmail.com',
+            'name'     => 'PTC Foodspheer Asia Corp.',
+            'password' => $password,
+            'branch'   => $laoag
+        ],
+        [
+            'role'     => UserRoleStatus::WH->value,
+            'email'    => 'ptc.wh.villasis.ph@gmail.com',
+            'name'     => 'PTC Foodspheer Asia Corp.',
+            'password' => $password,
+            'branch'   => $villasis
+        ],
+    ],
 ];

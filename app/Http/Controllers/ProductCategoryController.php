@@ -23,7 +23,7 @@ class ProductCategoryController extends Controller
     return Inertia::render('product-category/page', [
       'product_categories' => $productCategories,
       'can' => [
-        'adminRole' => $request->user()->hasRole(['admin', 'audit']),
+        'adminRole' => $request->user()->hasRole(['admin']),
       ],
     ]);
   }

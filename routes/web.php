@@ -10,6 +10,9 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductItemController;
 use App\Http\Controllers\RackingController;
+use App\Http\Controllers\StockAdjustmentController;
+use App\Http\Controllers\StockAdjustmentItemController;
+use App\Http\Controllers\StockAdjustmentReportController;
 use App\Http\Controllers\StockInController;
 use App\Http\Controllers\StockInHistoryController;
 use App\Http\Controllers\StockInItemController;
@@ -21,13 +24,16 @@ use App\Http\Controllers\StockOutItemController;
 use App\Http\Controllers\StockOutItemHistoryController;
 use App\Http\Controllers\StockOutReportController;
 use App\Http\Controllers\TenantBranchController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StockInReportController;
 
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified', 'role:admin|audit|inventory controller|warehouse'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:super admin|admin|audit|inventory controller|warehouse'])->group(function () {
   Route::get('racking', [RackingController::class, 'index'])
     ->name('racking.index');
+
   Route::patch('racking/move', [RackingController::class, 'move'])
     ->middleware('role:admin|inventory controller')
     ->name('racking.move');
@@ -37,6 +43,21 @@ Route::middleware(['auth', 'verified', 'role:admin|audit|inventory controller|wa
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
+  Route::get('stock-ins/export', [StockInReportController::class, 'download'])
+    ->name('stock-ins.download');
+
+  Route::get('stock-outs/export', [StockOutReportController::class, 'download'])
+    ->name('stock-outs.download');
+
+  Route::get('stock-ins/{stock_in}/items-export', [StockInReportController::class, 'itemsExport'])
+    ->name('stock-ins.items-export');
+
+  Route::get('stock-adjustments/export', [StockAdjustmentReportController::class, 'download'])
+    ->name('stock-adjustments.download');
+
+  Route::get('stock-adjustments/{stock_adjustment}/items-export', [StockAdjustmentReportController::class, 'itemsExport'])
+    ->name('stock-adjustments.items-export');
+
   Route::resource('payments', PaymentController::class);
 
   Route::resource('product-categories', ProductCategoryController::class)
@@ -133,6 +154,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
     'stock-outs/{stock_out}/withdrawal-slip',
     [StockOutReportController::class, 'withdrawalSlip']
   )->name('stock-outs.withdrawal-slip');
+
+  Route::resource('stock-adjustments', StockAdjustmentController::class)
+    ->only(['index', 'show', 'store', 'update', 'destroy']);
+
+  Route::get('stock-adjustment-items/available', [StockAdjustmentItemController::class, 'available'])
+    ->name('stock-adjustment-items.available');
+
+  Route::resource('stock-adjustment-items', StockAdjustmentItemController::class)
+    ->only(['store', 'update', 'destroy']);
+
+  Route::resource('tenant-branches', TenantBranchController::class)
+    ->only(['index', 'show']);
+
+  Route::middleware('role:super admin')->group(function () {
+    Route::resource('tenant-branches', TenantBranchController::class)->only(['store', 'update', 'destroy']);
+    Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
+  });
 });
 
 require __DIR__ . '/settings.php';

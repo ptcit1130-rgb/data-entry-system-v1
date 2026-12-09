@@ -31,7 +31,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'tenant_branch_id'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -76,8 +76,19 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     return $this->hasMany(StockIn::class);
   }
 
+  /**
+   * @return BelongsTo<TenantBranch, $this>
+   */
   public function tenantBranch(): BelongsTo
   {
     return $this->belongsTo(TenantBranch::class);
+  }
+
+  /**
+   * @return HasMany<StockAdjustment, $this>
+   */
+  public function stockAdjustments(): HasMany
+  {
+    return $this->hasMany(StockAdjustment::class);
   }
 }

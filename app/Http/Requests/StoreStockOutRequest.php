@@ -60,7 +60,8 @@ class StoreStockOutRequest extends FormRequest
       'branch_location_id' => [
         'required',
         'integer',
-        'exists:branch_locations,id',
+        fn($attr, $value, $fail) => \App\Models\BranchLocation::whereKey($value)->exists()
+          || $fail(__('The selected branch is invalid.')),
       ],
 
       'status' => [

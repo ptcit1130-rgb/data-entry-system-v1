@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Scopes\ScopedToTenantBranch;
 
 #[Fillable([
     'stock_in_id',
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class StockInHistory extends Model
 {
-    use HasUuids;
+    use HasUuids, ScopedToTenantBranch;
 
     /**
      * Get the attributes that should be cast.
@@ -67,8 +68,13 @@ class StockInHistory extends Model
     /**
      * @return BelongsTo<User, $this>
      */
-    public function user(): BelongsTo 
-    { 
-        return $this->belongsTo(User::class); 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function tenantScopeVia(): string
+    {
+        return 'stockIn';
     }
 }

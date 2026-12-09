@@ -26,7 +26,7 @@ class BusinessPartnerController extends Controller
     return Inertia::render('business-partner/page', [
       'business_partners' => $businessPartners,
       'can' => [
-        'adminRole' => $request->user()->hasRole(['admin', 'audit']),
+        'adminRole' => $request->user()->hasRole(['admin']),
       ],
     ]);
   }

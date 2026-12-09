@@ -8,23 +8,52 @@ use App\Enums\ProductCode;
 use App\Models\StockInItem;
 use Carbon\CarbonInterface;
 use App\Models\StockOutItem;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 class DashboardController extends Controller
 {
   private const PERIOD_DAYS = 30;
 
-  public function index()
+  private function branchScope(Request $request): ?int
   {
+    $user = $request->user();
+
+    return $user->hasRole('super admin') ? null : ($user->tenant_branch_id ?? 0);
+  }
+
+  /**
+   * Restrict a query that already joins `stock_ins`.
+   *
+   * @param EloquentBuilder|QueryBuilder $query
+   * @return EloquentBuilder|QueryBuilder
+   */
+  private function scoped($query, ?int $branchId)
+  {
+    return $branchId === null
+      ? $query
+      : $query->whereIn(
+        'stock_ins.user_id',
+        User::select('id')->where('tenant_branch_id', $branchId)
+      );
+  }
+
+  public function index(Request $request)
+  {
+    $scope = $this->branchScope($request);
     $today = today();
 
-    $onHand   = $this->onHand();
+    $onHand   = $this->onHand($scope);
     $racks    = $this->rackTotals();
-    $current  = $this->released($today->copy()->subDays(self::PERIOD_DAYS - 1), $today);
+    $current  = $this->released($today->copy()->subDays(self::PERIOD_DAYS - 1), $today, $scope);
     $previous = $this->released(
       $today->copy()->subDays(self::PERIOD_DAYS * 2 - 1),
       $today->copy()->subDays(self::PERIOD_DAYS),
+      $scope,
     );
 
     $groups = collect(ProductCode::cases())
@@ -51,49 +80,41 @@ class DashboardController extends Controller
 
     return Inertia::render('dashboard', [
       'groups'   => $groups,
-      'timeline' => $this->timeline(),
+      'timeline' => $this->timeline($scope),
     ]);
   }
 
-  /**
-   * Boxes currently on hand per product code (posted stock-ins only).
-   *
-   * @return Collection<string, int>
-   */
-  private function onHand(): Collection
+  private function onHand(?int $scope): Collection
   {
-    return StockInItem::query()
-      ->join('product_items', 'product_items.id', '=', 'stock_in_items.product_item_id')
-      ->join('stock_ins', 'stock_ins.id', '=', 'stock_in_items.stock_in_id')
-      ->where('stock_ins.commit', 'Posted')
+    return $this->scoped(
+      StockInItem::query()
+        ->join('product_items', 'product_items.id', '=', 'stock_in_items.product_item_id')
+        ->join('stock_ins', 'stock_ins.id', '=', 'stock_in_items.stock_in_id')
+        ->where('stock_ins.commit', 'Posted'),
+      $scope
+    )
       ->groupBy('product_items.product_code')
       ->selectRaw('product_items.product_code as code, SUM(stock_in_items.total_boxes) as boxes')
       ->pluck('boxes', 'code');
   }
 
-  /**
-   * Boxes released per product code between two dates (inclusive).
-   *
-   * @return Collection<string, int>
-   */
-  private function released(CarbonInterface $from, CarbonInterface $to): Collection
+  private function released(CarbonInterface $from, CarbonInterface $to, ?int $scope): Collection
   {
-    return StockOutItem::query()
-      ->join('stock_outs', 'stock_outs.id', '=', 'stock_out_items.stock_out_id')
-      ->join('stock_in_items', 'stock_in_items.id', '=', 'stock_out_items.stock_in_item_id')
-      ->join('product_items', 'product_items.id', '=', 'stock_in_items.product_item_id')
-      ->whereBetween('stock_outs.date_released', [$from->toDateString(), $to->toDateString()])
+    return $this->scoped(
+      StockOutItem::query()
+        ->join('stock_outs', 'stock_outs.id', '=', 'stock_out_items.stock_out_id')
+        ->join('stock_in_items', 'stock_in_items.id', '=', 'stock_out_items.stock_in_item_id')
+        ->join('stock_ins', 'stock_ins.id', '=', 'stock_in_items.stock_in_id')
+        ->join('product_items', 'product_items.id', '=', 'stock_in_items.product_item_id')
+        ->whereBetween('stock_outs.date_released', [$from->toDateString(), $to->toDateString()]),
+      $scope
+    )
       ->groupBy('product_items.product_code')
       ->selectRaw('product_items.product_code as code, SUM(stock_out_items.total_boxes) as boxes')
       ->pluck('boxes', 'code');
   }
 
-  /**
-   * Received vs released boxes per category, bucketed by day / month / year.
-   *
-   * @return array<string, array<int, array{label: string, in: array<string,int>, out: array<string,int>}>>
-   */
-  private function timeline(): array
+  private function timeline(?int $scope): array
   {
     $codeToCategory = collect(ProductCode::cases())
       ->mapWithKeys(fn(ProductCode $c) => [$c->name => $c->category()]);
@@ -125,7 +146,7 @@ class DashboardController extends Controller
 
     $from = today()->startOfYear()->subYears(4)->toDateString();
 
-    foreach (['in' => $this->receivedRows($from), 'out' => $this->releasedRows($from)] as $direction => $rows) {
+    foreach (['in' => $this->receivedRows($from, $scope), 'out' => $this->releasedRows($from, $scope)] as $direction => $rows) {
       foreach ($rows as $row) {
         $category = $codeToCategory[$row->code] ?? null;
         if (! $category) {
@@ -146,48 +167,43 @@ class DashboardController extends Controller
     return array_map(fn($b) => array_values($b), $buckets);
   }
 
-  /**
-   * Boxes received per date and product code. Stock-outs reduce total_boxes,
-   * so the original quantity is total_boxes + everything already released.
-   */
-  private function receivedRows(string $from): Collection
+  private function receivedRows(string $from, ?int $scope): Collection
   {
     $releasedPerBatch = StockOutItem::query()
       ->selectRaw('stock_in_item_id, SUM(total_boxes) as released')
       ->groupBy('stock_in_item_id');
 
-    return StockInItem::query()
-      ->join('product_items', 'product_items.id', '=', 'stock_in_items.product_item_id')
-      ->join('stock_ins', 'stock_ins.id', '=', 'stock_in_items.stock_in_id')
-      ->leftJoinSub($releasedPerBatch, 'r', 'r.stock_in_item_id', '=', 'stock_in_items.id')
-      ->where('stock_ins.commit', 'Posted')
-      ->where('stock_ins.recieved', '>=', $from)
+    return $this->scoped(
+      StockInItem::query()
+        ->join('product_items', 'product_items.id', '=', 'stock_in_items.product_item_id')
+        ->join('stock_ins', 'stock_ins.id', '=', 'stock_in_items.stock_in_id')
+        ->leftJoinSub($releasedPerBatch, 'r', 'r.stock_in_item_id', '=', 'stock_in_items.id')
+        ->where('stock_ins.commit', 'Posted')
+        ->where('stock_ins.recieved', '>=', $from),
+      $scope
+    )
       ->groupBy('stock_ins.recieved', 'product_items.product_code')
       ->selectRaw('stock_ins.recieved as moved_on, product_items.product_code as code, SUM(stock_in_items.total_boxes + COALESCE(r.released, 0)) as boxes')
       ->get();
   }
 
-  /**
-   * Boxes released per date and product code.
-   */
-  private function releasedRows(string $from): Collection
+  private function releasedRows(string $from, ?int $scope): Collection
   {
-    return StockOutItem::query()
-      ->join('stock_outs', 'stock_outs.id', '=', 'stock_out_items.stock_out_id')
-      ->join('stock_in_items', 'stock_in_items.id', '=', 'stock_out_items.stock_in_item_id')
-      ->join('product_items', 'product_items.id', '=', 'stock_in_items.product_item_id')
-      ->where('stock_outs.date_released', '>=', $from)
+    return $this->scoped(
+      StockOutItem::query()
+        ->join('stock_outs', 'stock_outs.id', '=', 'stock_out_items.stock_out_id')
+        ->join('stock_in_items', 'stock_in_items.id', '=', 'stock_out_items.stock_in_item_id')
+        ->join('stock_ins', 'stock_ins.id', '=', 'stock_in_items.stock_in_id')
+        ->join('product_items', 'product_items.id', '=', 'stock_in_items.product_item_id')
+        ->where('stock_outs.date_released', '>=', $from),
+      $scope
+    )
       ->groupBy('stock_outs.date_released', 'product_items.product_code')
       ->selectRaw('stock_outs.date_released as moved_on, product_items.product_code as code, SUM(stock_out_items.total_boxes) as boxes')
       ->get();
   }
 
-  /**
-   * Boxes in Full and Partial racks per product code (posted stock-ins only).
-   * Racks live in the total_box_distributes JSON column, so this is summed in PHP.
-   *
-   * @return Collection<string, array{full: int, partial: int}>
-   */
+  /** Already scoped: whereHas('stockIn') applies StockIn's global scope. */
   private function rackTotals(): Collection
   {
     return StockInItem::query()

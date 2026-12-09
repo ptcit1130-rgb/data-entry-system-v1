@@ -7,11 +7,12 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Scopes\ScopedToTenantBranch;
 
 #[Fillable(['stock_out_id', 'user_id', 'event', 'snapshot'])]
 class StockOutHistory extends Model
 {
-    use HasUuids;
+    use HasUuids, ScopedToTenantBranch;
 
     /**
      * Get the attributes that should be cast.
@@ -44,26 +45,31 @@ class StockOutHistory extends Model
     }
 
     /**
-    * @return BelongsTo<StockOut, $this>
-    */
+     * @return BelongsTo<StockOut, $this>
+     */
     public function stockOut(): BelongsTo
     {
         return $this->belongsTo(StockOut::class);
     }
 
     /**
-    * @return BelongsTo<User, $this>
-    */
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
     /**
-    * @return HasMany<StockOutItemHistory, $this>
-    */
+     * @return HasMany<StockOutItemHistory, $this>
+     */
     public function stockOutItemHistories(): HasMany
     {
         return $this->hasMany(StockOutItemHistory::class);
+    }
+
+    public function tenantScopeVia(): string
+    {
+        return 'stockOut';
     }
 }

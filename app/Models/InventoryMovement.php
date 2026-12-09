@@ -6,6 +6,7 @@ use App\Enums\InventoryMovementStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Scopes\ScopedToTenantBranch;
 
 #[Fillable([
     'tenant_branch_id',
@@ -14,7 +15,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'status'
 ])]
 class InventoryMovement extends Model
-{   
+{
+
+    use ScopedToTenantBranch;
+
+    public function tenantScopeColumn(): ?string
+    {
+        return 'tenant_branch_id';
+    }
 
     /**
      * Get the attributes that should be cast.

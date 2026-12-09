@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StockInStatus;
 use App\Enums\StockInUnpostStatus;
+use App\Models\Scopes\ScopedToTenantBranch;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
   'user_id',
@@ -23,7 +26,7 @@ use Spatie\Activitylog\Support\LogOptions;
 ])]
 class StockIn extends Model
 {
-  use HasUuids, LogsActivity;
+  use HasUuids, LogsActivity, ScopedToTenantBranch;
 
   public function getActivitylogOptions(): LogOptions
   {
@@ -39,7 +42,7 @@ class StockIn extends Model
         'status',
       ])
       ->logOnlyDirty();
-  } 
+  }
 
   /**
    * Get the route key for the model.
@@ -125,5 +128,18 @@ class StockIn extends Model
   public function stockInHistories(): HasMany
   {
     return $this->hasMany(StockInHistory::class);
+  }
+
+  public function scopeUnposted(Builder $query): Builder
+  {
+    return $query->where(fn($q) => $q->whereNull('commit')->orWhere('commit', '!=', 'Posted'));
+  }
+
+  /** 
+   * @return BelongsTo<User, $this> 
+   * */
+  public function user(): BelongsTo
+  {
+    return $this->belongsTo(User::class);
   }
 }

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
+use App\Models\Scopes\ScopedToTenantBranch;
 
 #[Fillable([
     'user_id',
@@ -25,7 +26,7 @@ use Illuminate\Support\Str;
 ])]
 class DistributorSpecialist extends Model
 {
-    use HasFactory;
+    use HasFactory, ScopedToTenantBranch;
 
     protected $appends = [
         'full_name',

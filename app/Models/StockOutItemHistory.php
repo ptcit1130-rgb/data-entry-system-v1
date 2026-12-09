@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Scopes\ScopedToTenantBranch;
 
 #[Fillable([
     'stock_out_history_id',
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class StockOutItemHistory extends Model
 {
-    use HasUuids;
+    use HasUuids, ScopedToTenantBranch;
 
     /**
      * Get the attributes that should be cast.
@@ -88,5 +89,10 @@ class StockOutItemHistory extends Model
     public function productItem(): BelongsTo
     {
         return $this->belongsTo(ProductItem::class);
+    }
+
+    public function tenantScopeVia(): string
+    {
+        return 'stockOutHistory';
     }
 }

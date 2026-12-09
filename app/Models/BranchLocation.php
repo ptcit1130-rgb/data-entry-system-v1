@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use App\Models\Scopes\ScopedToTenantBranch;
 
 #[Fillable([
     'partner_id',
@@ -20,6 +21,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 ])]
 class BranchLocation extends Model
 {
+    use ScopedToTenantBranch;
+
     protected $appends = ['complete_address'];
 
     /**
@@ -62,5 +65,10 @@ class BranchLocation extends Model
     public function distributorSpecialist(): BelongsTo
     {
         return $this->belongsTo(DistributorSpecialist::class, 'specialist_id');
+    }
+
+    public function tenantScopeVia(): string
+    {
+        return 'businessPartner';
     }
 }

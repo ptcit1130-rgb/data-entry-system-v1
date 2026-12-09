@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use App\Models\Scopes\ScopedToTenantBranch;
 
 #[Fillable([
     'user_id',
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 ])]
 class BusinessPartner extends Model
 {   
-    use HasUuids;
+    use HasUuids, ScopedToTenantBranch;
 
     /**
      * Get the route key for the model.

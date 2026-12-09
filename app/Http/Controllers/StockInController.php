@@ -20,7 +20,7 @@ class StockInController extends Controller
   public function index(Request $request)
   {
     $user  = $request->user();
-    $query = $user->hasAnyRole(['audit', 'admin']) ? StockIn::query() : $user->stockIns();
+    $query = $user->hasAnyRole(['audit', 'admin', 'inventory controller']) ? StockIn::query() : $user->stockIns();
 
     return Inertia::render('stock-in/page', [
       'stock_ins' => $query

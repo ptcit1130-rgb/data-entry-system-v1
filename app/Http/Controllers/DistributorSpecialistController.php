@@ -23,7 +23,7 @@ class DistributorSpecialistController extends Controller
     return Inertia::render('distributor-specialists/page', [
       'specialists' => $specialists,
       'can' => [
-        'create' => $user->hasRole(['admin', 'audit']),
+        'adminRole' => $user->hasRole(['admin']),
       ],
     ]);
   }

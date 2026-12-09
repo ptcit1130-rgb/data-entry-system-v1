@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use Inertia\Inertia;
@@ -8,11 +9,16 @@ class ActivityLogController extends Controller
 {
     public function index()
     {
+        $tenant = app(\App\Support\CurrentTenant::class);
+
         $logs = Activity::with('causer:id,name')
-            ->latest()
-            ->limit(500)
-            ->get()
-            ->map(fn ($a) => [
+            ->when($tenant->restricts(), fn($q) => $q->whereHasMorph(
+                'causer',
+                [\App\Models\User::class],
+                fn($u) => $u->where('tenant_branch_id', $tenant->scopeBranchId())
+            ))
+            ->latest()->limit(500)->get()
+            ->map(fn($a) => [
                 'id'                => $a->id,
                 'log_name'          => $a->log_name,
                 'description'       => $a->description,

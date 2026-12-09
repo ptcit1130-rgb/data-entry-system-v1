@@ -223,9 +223,9 @@ class WithdrawalSlipExport implements Export, WithColumnWidths, WithEvents, With
     $ws->getStyle("A{$t}:J{$t}")->applyFromArray([
       'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
       'borders'   => [
-        'left' => ['borderStyle' => Border::BORDER_THIN],
-        'right' => ['borderStyle' => Border::BORDER_THIN],
-        'bottom' => ['borderStyle' => Border::BORDER_THIN],
+        'left'     => ['borderStyle' => Border::BORDER_THIN],
+        'right'    => ['borderStyle' => Border::BORDER_THIN],
+        'bottom'   => ['borderStyle' => Border::BORDER_THIN],
         'vertical' => ['borderStyle' => Border::BORDER_THIN],
       ],
     ]);

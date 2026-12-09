@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+use Spatie\Permission\Models\Role;
+
+class UpdateUserRequest extends FormRequest
+{
+  public function authorize(): bool
+  {
+    return $this->user()->hasRole('super admin');
+  }
+
+  public function rules(): array
+  {
+    return [
+      'name'             => ['required', 'string', 'max:255'],
+      'email'            => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->route('user'))],
+      'password'         => ['nullable', 'confirmed', Password::defaults()],
+      'role'             => ['required', 'string', 'in:' . Role::pluck('name')->implode(',')],
+      'tenant_branch_id' => ['required_unless:role,super admin', 'nullable', 'exists:tenant_branches,id'],
+    ];
+  }
+}
